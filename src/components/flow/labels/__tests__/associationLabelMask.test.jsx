@@ -112,23 +112,22 @@ it('isolates simultaneous editor/export canvases and flushes measurements synchr
 it('preserves label clipping through the real html-to-image serializer instead of embedding a local mask URL', async () => {
   vi.stubGlobal('SVGImageElement', class SVGImageElement {}) // Absent in jsdom; this fixture has no SVG images.
   const { container } = render(<Canvas />)
-  const sourceStyle = window.getComputedStyle.bind(window)
   vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+    const style = document.createElement('span').style
     if (pseudo) {
-      const style = document.createElement('span').style
       style.setProperty('content', 'none')
       return style
     }
-    // jsdom does not resolve SVG presentation attributes into computed CSS.
-    // Supply the mask/clip CSS that browsers expose to html-to-image.
+    // This fixture has no stylesheet. Supply its inline styles and the SVG
+    // presentation styles needed by the real serializer; copying every jsdom
+    // computed default is expensive and unrelated to the mask/clip regression.
+    style.cssText = element.style.cssText
     if (element.matches('.react-flow__edge-path')) {
-      const style = document.createElement('span').style
       style.setProperty('stroke', 'rgb(80, 90, 100)')
       if (element.hasAttribute('mask')) style.setProperty('mask-image', element.getAttribute('mask'))
       if (element.hasAttribute('clip-path')) style.setProperty('clip-path', element.getAttribute('clip-path'))
-      return style
     }
-    return sourceStyle(element)
+    return style
   })
   const fetchMock = vi.fn(async () => ({ status: 200, headers: { get: () => 'text/html' },
     blob: async () => new Blob(['<!doctype html><title>Modelizer</title>'], { type: 'text/html' }) }))
