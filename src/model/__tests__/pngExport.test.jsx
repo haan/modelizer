@@ -140,7 +140,7 @@ describe('pngExport', () => {
 
   it('renders a transparent background and applies the requested margin and resolution', async () => {
     toPng.mockImplementationOnce(async (container, options) => {
-      expect(container.style.background).toBe('transparent')
+      expect(getComputedStyle(container).backgroundColor).toBe('rgba(0, 0, 0, 0)')
       expect(container.querySelector('.bg-base-100')).toBeNull()
       expect(options).toMatchObject({ backgroundColor: 'transparent', width: 364, height: 264, pixelRatio: 1 })
       return 'data:image/png;base64,transparent'
