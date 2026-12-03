@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import * as Accordion from '@radix-ui/react-accordion'
 import * as Tooltip from '@radix-ui/react-tooltip'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
   VIEW_CONCEPTUAL,
@@ -11,6 +11,13 @@ import ClassesPanelItem from '../ClassesPanelItem.jsx'
 
 afterEach(cleanup)
 
+const sortableState = vi.hoisted(() => ({ id: '', transform: null }))
+
+beforeEach(() => {
+  sortableState.id = ''
+  sortableState.transform = null
+})
+
 vi.mock('@dnd-kit/sortable', () => ({
   SortableContext: ({ children }) => children,
   arrayMove: (items, fromIndex, toIndex) => {
@@ -19,24 +26,16 @@ vi.mock('@dnd-kit/sortable', () => ({
     nextItems.splice(toIndex, 0, item)
     return nextItems
   },
-  useSortable: () => ({
+  useSortable: ({ id }) => ({
     attributes: {},
     listeners: {},
     setNodeRef: () => {},
     setActivatorNodeRef: () => {},
-    transform: null,
-    transition: undefined,
-    isDragging: false,
+    transform: id === sortableState.id ? sortableState.transform : null,
+    transition: 'transform 200ms linear',
+    isDragging: id === sortableState.id,
   }),
   verticalListSortingStrategy: {},
-}))
-
-vi.mock('@dnd-kit/utilities', () => ({
-  CSS: {
-    Transform: {
-      toString: () => undefined,
-    },
-  },
 }))
 
 const node = {
@@ -53,7 +52,7 @@ const node = {
 const renderItem = (props = {}) =>
   render(
     <Tooltip.Provider>
-      <Accordion.Root type="single" value="class-1">
+      <Accordion.Root type="single" value={props.isOpen === false ? '' : 'class-1'}>
         <ClassesPanelItem
           node={node}
           isOpen
@@ -65,6 +64,41 @@ const renderItem = (props = {}) =>
   )
 
 describe('ClassesPanelItem', () => {
+  it.each([
+    { isOpen: false, scaleY: 6, y: -120 },
+    { isOpen: true, scaleY: 1 / 6, y: 120 },
+  ])('preserves class dimensions while dragging with scaleY=$scaleY', ({ isOpen, scaleY, y }) => {
+    sortableState.id = node.id
+    sortableState.transform = { x: 0, y, scaleX: 1, scaleY }
+    renderItem({ isOpen })
+
+    const item = screen.getByRole('button', { name: 'Reorder class' }).closest('.group')
+    expect(item.style.transform).toBe(`translate3d(0px, ${y}px, 0px)`)
+    expect(item.style.transition).toBe('transform 200ms linear')
+    expect(item).toHaveAttribute('data-state', isOpen ? 'open' : 'closed')
+  })
+
+  it.each([
+    { isOpen: false, scaleY: 6, y: -120 },
+    { isOpen: true, scaleY: 1 / 6, y: 120 },
+  ])('preserves attribute dimensions while dragging with scaleY=$scaleY', ({ isOpen, scaleY, y }) => {
+    sortableState.id = 'attribute-1'
+    sortableState.transform = { x: 0, y, scaleX: 1, scaleY }
+    renderItem({
+      node: { ...node, data: { ...node.data, attributes: [
+        { id: 'attribute-1', name: 'username', type: 'text' },
+      ] } },
+      openAttributeId: isOpen ? 'attribute-1' : '',
+    })
+
+    const item = screen.getByRole('listitem')
+    expect(item.style.transform).toBe(`translate3d(0px, ${y}px, 0px)`)
+    expect(item.style.transition).toBe('transform 200ms linear')
+    expect(screen.getByRole('button', {
+      name: `${isOpen ? 'Collapse' : 'Expand'} attribute`,
+    })).toHaveAttribute('aria-expanded', String(isOpen))
+  })
+
   it('keeps color and deletion in the header and preserves their callbacks', () => {
     const onDeleteClass = vi.fn()
     const onUpdateClassColor = vi.fn()

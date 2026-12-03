@@ -34,7 +34,7 @@ export default function ClassesPanelAttributesItem({
   onToggleAutoIncrement, onChangeVisibility, onDelete,
 }) {
   const { attributes: sortableAttributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id })
-  const style = { transform: CSS.Transform.toString(transform), transition }
+  const style = { transform: CSS.Translate.toString(transform), transition }
   const nameInputRef = useRef(null)
   const fieldId = useId()
   const typeValue = ATTRIBUTE_TYPE_OPTIONS.some(option => option.value === type) ? type : ''

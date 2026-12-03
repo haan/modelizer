@@ -76,7 +76,7 @@ export default function ClassesPanelItem({
   const originalLabelRef = useRef(label)
   const autoEditStartedRef = useRef(false)
   const style = {
-    transform: CSS.Transform.toString(transform),
+    transform: CSS.Translate.toString(transform),
     transition,
   }
   const startEditing = useCallback(() => {
