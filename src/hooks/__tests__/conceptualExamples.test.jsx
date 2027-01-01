@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
+import { NodeChangeset } from '@xyflow/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { useModelState } from '../useModelState.js'
 import { useFileActions } from '../useFileActions.js'
@@ -39,9 +40,10 @@ it.each(manifest)('opens, measures and saves $file without losing content', asyn
 
   // Exercise measurement-driven geometry and helper updates, without treating
   // these synthetic dimensions as a browser layout/visual comparison.
-  act(() => result.current.onNodesChange(result.current.nodes.filter(n => n.type === 'class').map(n => ({
+  const measurements = result.current.nodes.filter(n => n.type === 'class').map(n => ({
     id: n.id, type: 'dimensions', dimensions: { width: 240, height: 77 + n.data.attributes.length * 18 },
-  }))))
+  }))
+  act(() => result.current.onNodesChange(new NodeChangeset(measurements)))
   await waitFor(() => expect(result.current.isDirty).toBe(false))
   expect(result.current.canUndo).toBe(false)
   const nodes = new Map(result.current.nodes.map(n => [n.id, n]))

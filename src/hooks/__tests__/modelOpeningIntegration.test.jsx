@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
-import { ReactFlowProvider, useStoreApi } from '@xyflow/react'
+import { NodeChangeset, ReactFlowProvider, useReactFlowStoreApi } from '@xyflow/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildHashPayload, useFileActions } from '../useFileActions.js'
 import { useModelState } from '../useModelState.js'
@@ -78,9 +78,9 @@ describe('shared model opening', () => {
         expect(result.current.nodes[0].type).toBe('class')
         expect(result.current.nodes[0].data.attributes).toEqual([])
       }
-      const canvas = renderHook(() => useStoreApi(), { wrapper: ReactFlowProvider })
+      const canvas = renderHook(() => useReactFlowStoreApi(), { wrapper: ReactFlowProvider })
       expect(() => {
-        act(() => canvas.result.current.getState().setNodes(result.current.nodes))
+        act(() => canvas.result.current.optionsStore.getState().setNodes(result.current.nodes))
       }).not.toThrow()
     },
   )
@@ -385,7 +385,8 @@ describe('React Flow 12 file compatibility', () => {
     expect(before.nodes.find(node => node.type === 'note').style).toEqual(nodes[1].style)
     expect(before.nodes.find(node => node.type === 'area').style.width).toBe(280)
     for (const height of [250, 350]) {
-      act(() => result.current.onNodesChange(nodes.map(node => ({ id: node.id, type: 'dimensions', dimensions: { width: 300, height } }))))
+      const measurements = nodes.map(node => ({ id: node.id, type: 'dimensions', dimensions: { width: 300, height } }))
+      act(() => result.current.onNodesChange(new NodeChangeset(measurements)))
     }
     expect(result.current.isDirty).toBe(false)
     expect(result.current.canUndo).toBe(false)
@@ -408,11 +409,11 @@ describe('React Flow 12 file compatibility', () => {
    return {...model, ...file};
   });
   await act(async () => result.current.onOpenModelFile(fileFor({version:2, nodes:[{id:'area',type:'area',position:{x:0,y:0},width:280,height:180,data:{label:'Area'}}],edges:[]})));
-  act(() => result.current.onNodesChange([{id:'area',type:'dimensions',dimensions:{width:280,height:180}}]));
+  act(() => result.current.onNodesChange(new NodeChangeset([{id:'area',type:'dimensions',dimensions:{width:280,height:180}}])));
   expect(result.current.isDirty).toBe(false);
   expect(result.current.canUndo).toBe(false);
-  await act(async () => result.current.onNodesChange([{id:'area',type:'dimensions',dimensions:{width:400,height:300},resizing:true,setAttributes:true}]));
-  act(() => result.current.onNodesChange([{id:'area',type:'dimensions',dimensions:{width:400,height:300},resizing:false}]));
+  await act(async () => result.current.onNodesChange(new NodeChangeset([{id:'area',type:'dimensions',dimensions:{width:400,height:300},resizing:true,setAttributes:true}])));
+  act(() => result.current.onNodesChange(new NodeChangeset([{id:'area',type:'dimensions',dimensions:{width:400,height:300},resizing:false}])));
   expect(result.current.nodes[0].data.viewSizes[view]).toEqual({width:400,height:300});
   expect(result.current.isDirty).toBe(true);
   act(() => result.current.onRequestNewModel());

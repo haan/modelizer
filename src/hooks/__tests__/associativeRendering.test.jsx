@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from 'react'
 import { act, cleanup, render, waitFor } from '@testing-library/react'
-import { ReactFlow } from '@xyflow/react'
+import { NodeChangeset, ReactFlow } from '@xyflow/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { useModelState } from '../useModelState.js'
 import { nodeTypes, edgeTypes } from '../../flowTypes.js'
@@ -52,7 +52,7 @@ it.each(['association', 'reflexiveAssociation'])('keeps the associative link to 
   })
   await expectLink()
   expect(model.canUndo).toBe(false)
-  act(() => model.onNodesChange([{ id: 'a', type: 'position', position: { x: 150, y: 150 } }]))
+  act(() => model.onNodesChange(new NodeChangeset([{ id: 'a', type: 'position', position: { x: 150, y: 150 } }])))
   await expectLink()
   rerender(<Diagram activeView="logical" />)
   await waitFor(() => expect(container.querySelector('path#link')).toBeNull())

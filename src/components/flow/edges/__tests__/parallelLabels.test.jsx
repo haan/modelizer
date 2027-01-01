@@ -13,7 +13,8 @@ const flow = vi.hoisted(() => ({ edges: [], nodes: {
 } }))
 vi.mock('@xyflow/react', async importOriginal => ({
   ...await importOriginal(),
-  useStore: selector => selector({ ...flow, nodeLookup: new Map(Object.entries(flow.nodes)) }),
+  useEdgesStore: selector => selector({ edges: flow.edges }),
+  useNodesStore: selector => selector({ nodeLookup: new Map(Object.entries(flow.nodes)) }),
   useInternalNode: id => flow.nodes[id],
   useReactFlow: () => ({}),
   EdgeLabelRenderer: ({ children }) => createPortal(children, document.body),

@@ -725,7 +725,8 @@ function App() {
       }
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-          reactFlowInstance.fitView({ padding: 0.2, duration: 0 })
+          // Keep the previous 20% extra space around the diagram (1/12 per side).
+          reactFlowInstance.fitView({ padding: '8.333333%', duration: 0 })
         })
       })
     },
@@ -1022,7 +1023,8 @@ function App() {
                 ref={reactFlowWrapper}
               >
                 <ReactFlow
-                  colorMode={theme}
+                  forceColorMode={theme}
+                  elevateEdgesOnSelect={false}
                   nodes={visibleFlowNodes}
                   edges={flowEdges}
                   onNodesChange={onNodesChange}
