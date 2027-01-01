@@ -12,6 +12,9 @@ updates:
     commit-message:
       prefix: "deps"
     groups:
+      radix-ui:
+        patterns:
+          - "@radix-ui/*"
       react-runtime:
         patterns:
           - "react"
