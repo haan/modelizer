@@ -1,4 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
+import { NodeChangeset } from '@xyflow/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { useModelState } from '../useModelState.js'
@@ -159,7 +160,7 @@ describe('useModelState model name history', () => {
     act(() => window.dispatchEvent(new CustomEvent('model-text-edit-start')))
     await flushHistoryPush()
     act(() => {
-      result.current.onNodesChange([{ id, type: 'dimensions', dimensions: { width: 180, height: 77 } }])
+      result.current.onNodesChange(new NodeChangeset([{ id, type: 'dimensions', dimensions: { width: 180, height: 77 } }]))
       result.current.onRenameClass(id, 'Class1') // Escape restores the unchanged default name.
       window.dispatchEvent(new CustomEvent('model-text-edit-end'))
     })
@@ -264,7 +265,7 @@ describe('React Flow 12 measurements and resize history', () => {
     const { result } = renderModelState()
     act(() => result.current.setModel([area], []))
     const data = result.current.nodes[0].data
-    act(() => result.current.onNodesChange([{ id: 'area', type: 'dimensions', dimensions: { width: 281, height: 181 } }]))
+    act(() => result.current.onNodesChange(new NodeChangeset([{ id: 'area', type: 'dimensions', dimensions: { width: 281, height: 181 } }])))
     await flushHistoryPush()
     expect(result.current.nodes[0].measured).toEqual({ width: 281, height: 181 })
     expect(result.current.nodes[0].data).toBe(data)
@@ -277,10 +278,10 @@ describe('React Flow 12 measurements and resize history', () => {
     act(() => result.current.setModel([area], []))
     const original = result.current.nodes[0]
     for (const width of [400, 420, 450]) {
-      act(() => result.current.onNodesChange([{ id: 'area', type: 'dimensions', dimensions: { width, height: 300 }, resizing: true, setAttributes: true }]))
+      act(() => result.current.onNodesChange(new NodeChangeset([{ id: 'area', type: 'dimensions', dimensions: { width, height: 300 }, resizing: true, setAttributes: true }])))
       await flushHistoryPush()
     }
-    act(() => result.current.onNodesChange([{ id: 'area', type: 'dimensions', resizing: false }]))
+    act(() => result.current.onNodesChange(new NodeChangeset([{ id: 'area', type: 'dimensions', resizing: false }])))
     expect(result.current.nodes[0].data.viewSizes[activeView]).toEqual({ width: 450, height: 300 })
     for (const view of ['conceptual', 'logical', 'physical'].filter(view => view !== activeView)) {
       expect(result.current.nodes[0].data.viewSizes[view]).toEqual(original.data.viewSizes[view])

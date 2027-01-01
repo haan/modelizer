@@ -1,10 +1,10 @@
-import { useStore } from '@xyflow/react'
+import { useEdgesStore } from '@xyflow/react'
 import { getAssociationLayout } from '../utils/associationUtils.js'
 import { getOrthogonalPeer, getParallelLabelPlacement } from '../utils/parallelLabelUtils.js'
 import { useAssociationAnchors } from './useAssociationAnchors.js'
 
 export function useParallelLabels(id, source, target, data, sourceNode, targetNode, layout) {
-  const peer = useStore(state => data?.parallelCount === 2
+  const peer = useEdgesStore(state => data?.parallelCount === 2
     ? getOrthogonalPeer(state.edges, id, source, target)
     : null)
   const peerAnchors = useAssociationAnchors(peer?.id)

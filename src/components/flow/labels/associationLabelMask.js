@@ -11,9 +11,8 @@ export function refreshAssociationLabelMasks(container) {
   container.querySelectorAll('[data-association-label-mask]').forEach(element => refreshers.get(element)?.refresh())
 }
 
-// html-to-image 1.11.11 embeds CSS mask URLs as external images, including
-// local SVG fragments. Use equivalent vector clipping in the export canvas;
-// clip-path references are left intact by its resource-embedding step.
+// Freeze the measured gaps as vector clipping in the export canvas so
+// transparent PNGs keep the same line breaks behind association names.
 export function prepareAssociationLabelsForExport(container) {
   container.querySelectorAll('[data-association-label-mask]').forEach(svg => {
     const observer = refreshers.get(svg)

@@ -58,7 +58,7 @@ describe('AnnotationLayer', () => {
 
     const hitTarget = container.querySelector('[data-annotation-hit-target="true"]')
 
-    fireEvent.pointerDown(hitTarget)
+    fireEvent.pointerDown(hitTarget, { button: 0, pointerId: 1 })
 
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
     expect(onPointerDown).not.toHaveBeenCalled()
@@ -178,7 +178,7 @@ describe('AnnotationLayer', () => {
     const overlay = container.querySelector('.react-flow__annotation-layer')
 
     fireEvent.change(editor, { target: { value: 'Committed from outside click' } })
-    fireEvent.pointerDown(overlay)
+    fireEvent.pointerDown(overlay, { button: 0, pointerId: 1 })
 
     expect(onCommitTextEdit).toHaveBeenCalledWith('text-1', 'Committed from outside click')
     expect(onPointerDown).not.toHaveBeenCalled()

@@ -1,20 +1,24 @@
-import { useStore } from '@xyflow/react'
+import { useEdgesStore, useEqualSelector, useNodesStore } from '@xyflow/react'
 import { getAssociationEndpointAllocations } from '../utils/associationUtils.js'
 
-// All edge components share one allocation per React Flow store snapshot.
-// A WeakMap avoids retaining old snapshots and keeps separate export canvases isolated.
+// React Flow updates nodes and edges independently. Share allocations only
+// while both snapshots match, keeping editor and export canvases separate.
 const allocations = new WeakMap()
 
-export function getAssociationAnchorsFromState(state, id) {
-  if (!allocations.has(state)) {
-    allocations.set(state, getAssociationEndpointAllocations(state.edges, key => state.nodeLookup.get(key)))
+export function getAssociationAnchorsFromState(state, edges, id) {
+  if (!id) return undefined
+  let cached = allocations.get(state)
+  if (cached?.edges !== edges) {
+    cached = { edges, anchors: getAssociationEndpointAllocations(edges, key => state.nodeLookup.get(key)) }
+    allocations.set(state, cached)
   }
-  return allocations.get(state).get(id)
+  return cached.anchors.get(id)
 }
 
 const samePoint = (a, b) => a?.x === b?.x && a?.y === b?.y
 const sameAnchors = (a, b) => samePoint(a?.source, b?.source) && samePoint(a?.target, b?.target)
 
 export function useAssociationAnchors(id) {
-  return useStore(state => getAssociationAnchorsFromState(state, id), sameAnchors)
+  const edges = useEdgesStore(state => state.edges)
+  return useNodesStore(useEqualSelector(state => getAssociationAnchorsFromState(state, edges, id), sameAnchors))
 }

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from 'react'
 import { act, cleanup, render, waitFor } from '@testing-library/react'
-import { ReactFlow } from '@xyflow/react'
+import { EdgeChangeset, NodeChangeset, ReactFlow } from '@xyflow/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { useModelState } from '../useModelState.js'
 import { nodeTypes, edgeTypes } from '../../flowTypes.js'
@@ -48,16 +48,24 @@ it('updates every rendered border slot when distance or a different neighbour ch
     expect(endpoint('b')).toEqual([900,90])
     expect(endpoint('c')).toEqual([900,132])
   })
-  act(() => model.onNodesChange([{ id:'hub', type:'position', position:{x:1700,y:0} }]))
+  act(() => model.onNodesChange(new NodeChangeset([{ id:'hub', type:'position', position:{x:1700,y:0} }])))
   await waitFor(() => {
     expect(endpoint('a')).toEqual([1700,48])
     expect(endpoint('b')).toEqual([1700,90])
     expect(endpoint('c')).toEqual([1700,132])
   })
-  act(() => model.onNodesChange([{ id:'a', type:'position', position:{x:0,y:600} }]))
+  act(() => model.onNodesChange(new NodeChangeset([{ id:'a', type:'position', position:{x:0,y:600} }])))
   await waitFor(() => {
     expect(endpoint('b')).toEqual([1700,48])
     expect(endpoint('c')).toEqual([1700,90])
     expect(endpoint('a')).toEqual([1700,132])
+  })
+
+  // An edge-only change must invalidate the shared slots even if no node moved.
+  act(() => model.onEdgesChange(new EdgeChangeset([{ id: 'edge-c', type: 'remove' }])))
+  await waitFor(() => {
+    expect(endpoint('c')).toBeUndefined()
+    expect(endpoint('b')).toEqual([1700,69])
+    expect(endpoint('a')).toEqual([1700,111])
   })
 })

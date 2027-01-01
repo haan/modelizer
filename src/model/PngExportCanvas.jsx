@@ -51,7 +51,8 @@ export default function PngExportCanvas({
     >
       <div style={{ width, height }}>
         <ReactFlow
-          colorMode="light"
+          forceColorMode="light"
+          elevateEdgesOnSelect={false}
           style={{ background: 'transparent' }}
           defaultNodes={nodes}
           defaultEdges={edges}

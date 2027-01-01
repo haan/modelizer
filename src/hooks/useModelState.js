@@ -2,8 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useHistory } from './useHistory.js'
 import {
   addEdge,
-  applyEdgeChanges,
-  applyNodeChanges,
   useEdgesState,
   useNodesState,
 } from '@xyflow/react'
@@ -278,7 +276,7 @@ export function useModelState({
 
   const onEdgesChange = useCallback(
     (changes) =>
-      setEdges((current) => normalizeEdges(applyEdgeChanges(changes, current))),
+      setEdges((current) => normalizeEdges(changes.applyTo(current))),
     [setEdges],
   )
 
@@ -343,19 +341,16 @@ export function useModelState({
   const onNodesChange = useCallback(
     (changes) => {
       setNodes((current) => {
-        const nextNodes = applyNodeChanges(changes, current)
+        const nextNodes = changes.applyTo(current)
         const movedClassIds = new Set()
         if (normalizedActiveView !== VIEW_CONCEPTUAL) {
           const nextById = new Map(nextNodes.map((node) => [node.id, node]))
-          changes.forEach((change) => {
-            if (change.type !== 'position') {
-              return
-            }
+          for (const change of changes.getByType('position')) {
             const node = nextById.get(change.id)
             if (node?.type === CLASS_NODE_TYPE) {
               movedClassIds.add(change.id)
             }
-          })
+          }
         }
 
         if (movedClassIds.size > 0) {
@@ -450,7 +445,7 @@ export function useModelState({
         const updatedAreaSizeIds = new Set()
         const updatedNoteIds = new Set()
 
-        changes.forEach((change) => {
+        for (const change of changes) {
           if (change.type === 'position' && change.dragging === false) {
             updatedClassIds.add(change.id)
             updatedAreaIds.add(change.id)
@@ -468,7 +463,7 @@ export function useModelState({
               isResizingRef.current.delete(change.id)
             }
           }
-        })
+        }
 
         if (
           updatedClassIds.size === 0 &&

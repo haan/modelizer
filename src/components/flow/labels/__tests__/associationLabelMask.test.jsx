@@ -129,16 +129,14 @@ it('preserves label clipping through the real html-to-image serializer instead o
     }
     return style
   })
-  const fetchMock = vi.fn(async () => ({ status: 200, headers: { get: () => 'text/html' },
-    blob: async () => new Blob(['<!doctype html><title>Modelizer</title>'], { type: 'text/html' }) }))
+  const fetchMock = vi.fn()
   vi.stubGlobal('fetch', fetchMock)
   const options = { skipFonts: true, width: 1000, height: 800 }
-  const broken = decodeURIComponent(await toSvg(container, options))
-  expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/^#association-label-mask-/), undefined)
-  const brokenXml = new DOMParser().parseFromString(broken.slice(broken.indexOf('<svg')), 'image/svg+xml')
-  expect(brokenXml.querySelector('.react-flow__edge-path').getAttribute('style')).toContain('mask-image: url("data:text/html;base64,')
+  const original = decodeURIComponent(await toSvg(container, options))
+  const originalXml = new DOMParser().parseFromString(original.slice(original.indexOf('<svg')), 'image/svg+xml')
+  expect(fetchMock).not.toHaveBeenCalled()
+  expect(originalXml.querySelector('.react-flow__edge-path').getAttribute('mask')).toBe(`url(#${originalXml.querySelector('mask').id})`)
 
-  fetchMock.mockClear()
   prepareAssociationLabelsForExport(container)
   const serialized = decodeURIComponent(await toSvg(container, options))
   const xml = new DOMParser().parseFromString(serialized.slice(serialized.indexOf('<svg')), 'image/svg+xml')

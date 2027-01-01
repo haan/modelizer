@@ -1,18 +1,18 @@
-import { getStraightPath, useStore } from '@xyflow/react'
+import { getStraightPath, useEdgesStore, useEqualSelector, useNodesStore } from '@xyflow/react'
 import { getAssociationLayout } from '../utils/associationUtils.js'
 import { getReflexiveAssociationLayout } from '../utils/reflexiveAssociationUtils.js'
 import { getAssociationAnchorsFromState } from './useAssociationAnchors.js'
 
-function getAttachment(state, helperId) {
+function getAttachment(state, edges, helperId) {
   if (!helperId?.startsWith('assoc-edge-')) return null
-  const base = state.edges.find(edge => edge.id === helperId.slice('assoc-edge-'.length))
+  const base = edges.find(edge => edge.id === helperId.slice('assoc-edge-'.length))
   if (!base) return null
   const sourceNode = state.nodeLookup.get(base.source)
   if (base.type === 'reflexiveAssociation') {
     return getReflexiveAssociationLayout(sourceNode, base.data)?.helperAnchor ?? null
   }
   const layout = getAssociationLayout(sourceNode, state.nodeLookup.get(base.target), base.data,
-    getAssociationAnchorsFromState(state, base.id))
+    getAssociationAnchorsFromState(state, edges, base.id))
   return layout ? { x: layout.labelX, y: layout.labelY } : null
 }
 
@@ -34,8 +34,9 @@ export function AssociativeAssociation({
 }) {
   // Derive attachment from the rendered path too: offscreen exports remeasure
   // classes locally and may not share the editor's helper-node coordinates.
-  const sourceAttachment = useStore(state => getAttachment(state, source), samePoint)
-  const targetAttachment = useStore(state => getAttachment(state, target), samePoint)
+  const edges = useEdgesStore(state => state.edges)
+  const sourceAttachment = useNodesStore(useEqualSelector(state => getAttachment(state, edges, source), samePoint))
+  const targetAttachment = useNodesStore(useEqualSelector(state => getAttachment(state, edges, target), samePoint))
   const sourceSide =
     sourceHandle?.split('-')[0] ?? (sourcePosition ?? '').toString()
   const sourceOffsets = {
